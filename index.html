@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 旅行规划师 - 一句话生成完美行程</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="app-logo" href="#">
+        <span class="app-logo-icon">✈️</span>
+        <span>AI 旅行规划师</span>
+      </a>
+    </div>
+    <div class="app-container">
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="plan">🗺️ 规划行程</button>
+        <button class="nav-tab" data-tab="preferences">⚙️ 偏好设置</button>
+        <button class="nav-tab" data-tab="history">📋 历史记录</button>
+        <button class="nav-tab" data-tab="api">🔑 API 设置</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-container">
+
+    <!-- Plan Tab -->
+    <section id="tab-plan" class="tab-content active">
+      <div class="plan-input-area">
+        <h2>告诉我你的旅行计划</h2>
+        <p class="input-hint">
+          输入目的地、天数、预算等信息，AI 自动生成完整行程。
+          <span id="preferenceHint"></span>
+          <a onclick="goToPreferences()">修改偏好</a>
+        </p>
+        <textarea
+          id="planInput"
+          class="plan-textarea"
+          placeholder="例如：成都3天2晚，预算5000元，2人出行，喜欢吃辣，想看大熊猫，休闲节奏"
+          rows="4"
+        ></textarea>
+        <div class="input-actions">
+          <span class="preference-hint">
+            💡 提示：越详细的需求，生成的行程越精准
+          </span>
+          <button id="generateBtn" class="btn btn-primary" onclick="generateItinerary()">
+            ✨ 生成行程
+          </button>
+        </div>
+      </div>
+      <div id="resultArea">
+        <div class="empty-hint">
+          <p>🗺️ 在上方输入你的旅行需求</p>
+          <p style="font-size:13px;margin-top:8px;color:#9ca3af">
+            目的地 · 天数 · 预算 · 偏好 → 一键生成完美行程
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preferences Tab -->
+    <section id="tab-preferences" class="tab-content">
+      <div class="pref-section">
+        <h2>旅行偏好设置</h2>
+        <p class="input-hint">设置你的长期偏好，生成行程时会自动匹配，无需每次重复输入。</p>
+
+        <h3>🏨 住宿偏好</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="prefHotelMin">每晚最低预算 (元)</label>
+            <input type="number" id="prefHotelMin" class="form-input" placeholder="200" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prefHotelMax">每晚最高预算 (元)</label>
+            <input type="number" id="prefHotelMax" class="form-input" placeholder="500" min="0">
+          </div>
+        </div>
+
+        <h3>🍜 饮食偏好</h3>
+        <div class="form-group">
+          <label class="form-label" for="prefDiet">饮食口味</label>
+          <select id="prefDiet" class="form-select">
+            <option value="不限">不限</option>
+            <option value="川辣">川辣</option>
+            <option value="清淡">清淡</option>
+            <option value="甜食">甜食</option>
+            <option value="海鲜">海鲜</option>
+            <option value="素食">素食</option>
+            <option value="清真">清真</option>
+            <option value="西餐">西餐</option>
+          </select>
+        </div>
+
+        <h3>🚄 出行方式</h3>
+        <div class="form-group">
+          <label class="form-label" for="prefTransport">首选交通方式</label>
+          <select id="prefTransport" class="form-select">
+            <option value="高铁">高铁</option>
+            <option value="飞机">飞机</option>
+            <option value="自驾">自驾</option>
+            <option value="不限">不限</option>
+          </select>
+        </div>
+
+        <h3>🏃 旅行节奏</h3>
+        <div class="form-group">
+          <label class="form-label" for="prefPace">旅行节奏</label>
+          <select id="prefPace" class="form-select">
+            <option value="休闲">休闲放松</option>
+            <option value="适中">适中</option>
+            <option value="紧凑">紧凑打卡</option>
+            <option value="亲子">亲子友好</option>
+          </select>
+        </div>
+
+        <h3>💰 预算与人数</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="prefBudget">总预算参考 (元)</label>
+            <input type="number" id="prefBudget" class="form-input" placeholder="5000" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="prefGroupSize">出行人数</label>
+            <input type="number" id="prefGroupSize" class="form-input" placeholder="2" min="1" max="20">
+          </div>
+        </div>
+
+        <h3>📝 其他要求</h3>
+        <div class="form-group">
+          <label class="form-label" for="prefNotes">特殊需求备注</label>
+          <textarea id="prefNotes" class="form-textarea" rows="3" placeholder="例如：带老人出行需要无障碍设施、有小孩需要亲子项目、对花粉过敏等"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="savePreferencesForm()">💾 保存偏好</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Tab -->
+    <section id="tab-history" class="tab-content">
+      <div class="pref-section">
+        <h2>历史行程</h2>
+        <p class="input-hint">点击行程卡片可查看详情，最多保存 20 条记录。</p>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- API Settings Tab -->
+    <section id="tab-api" class="tab-content">
+      <div class="api-section">
+        <h2>API 设置</h2>
+        <p class="desc">配置 OpenAI 兼容的 API 接口。支持 OpenAI、DeepSeek、Moonshot、通义千问等服务。</p>
+
+        <div class="form-group">
+          <label class="form-label" for="apiBaseUrl">API Base URL</label>
+          <input type="url" id="apiBaseUrl" class="form-input" placeholder="https://api.openai.com">
+          <p class="form-hint">OpenAI: https://api.openai.com · DeepSeek: https://api.deepseek.com · Moonshot: https://api.moonshot.cn</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="apiKey">API Key</label>
+          <input type="password" id="apiKey" class="form-input" placeholder="sk-...">
+          <p class="form-hint">密钥仅保存在本地浏览器，不会上传到任何服务器</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="apiModel">模型名称</label>
+          <input type="text" id="apiModel" class="form-input" placeholder="gpt-4o-mini">
+          <p class="form-hint">常用模型：gpt-4o-mini、deepseek-chat、moonshot-v1-8k、qwen-turbo</p>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveApiConfigForm()">💾 保存设置</button>
+          <button class="btn btn-outline" onclick="testApiConnection()">🔗 测试连接</button>
+        </div>
+
+        <div id="apiTestResult" class="api-test-result" style="display:none"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>AI 旅行规划师 · 轻量化开源旅行工具</p>
+    <p>数据仅存储在本地浏览器 · MIT 开源协议</p>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/prompt.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/itinerary.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

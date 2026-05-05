@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f0f0f0"/>
+  <text x="200" y="140" font-family="Arial, sans-serif" font-size="16" fill="#999" text-anchor="middle">暂无图片</text>
+  <text x="200" y="165" font-family="Arial, sans-serif" font-size="12" fill="#bbb" text-anchor="middle">No Image Available</text>
+  <rect x="160" y="100" width="80" height="60" rx="4" fill="none" stroke="#ddd" stroke-width="2"/>
+  <circle cx="175" cy="115" r="6" fill="#ddd"/>
+  <polygon points="170,145 190,125 210,145" fill="#ddd"/>
+</svg>
